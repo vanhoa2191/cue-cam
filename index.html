@@ -596,7 +596,7 @@ input[type=range] { width: 100%; accent-color: var(--cue); }
         <li>Nếu chữ không chạy theo giọng, mở app <b>Google</b>, vào <b>Cài đặt &gt; Giọng nói &gt; Ngôn ngữ</b> và thêm <b>Tiếng Việt</b>.</li></ol></div>
       <div id="apkBox" hidden><h3>Bản cài đặt riêng (tệp APK)</h3>
         <p class="note">Nếu không cài được từ Chrome, bạn có thể tải tệp cài đặt. Khi máy hỏi, hãy cho phép cài từ nguồn này.</p>
-        <div class="row2"><a class="btn small" id="apkFull" href="#" hidden>Tải bản toàn màn hình</a><a class="btn small" id="apkLite" href="#" hidden>Tải bản nhẹ (cần Chrome)</a></div></div>
+        <div class="row2"><a class="btn small primary" id="apkFull" href="#" rel="noopener">Tải CueCam cho Android (.apk)</a></div></div>
     </div>
 
     <div class="pane" data-pane="desktop">
@@ -1993,7 +1993,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
 
 
   /* Hướng dẫn cài app theo thiết bị */
-  const APK_LINKS = { full: '', lite: '' }; // dán đường dẫn tải APK vào đây khi đã đăng tải
+  const APK_URL = 'https://github.com/vanhoa2191/cue-cam/releases/latest/download/CueCam.apk';
   (() => {
     const ua = navigator.userAgent || '';
     const ipadOS = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
@@ -2047,11 +2047,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
     $('guideInstall2').onclick = doInstall; $('guideInstall3').onclick = doInstall;
     window.addEventListener('appinstalled', () => { toast('Đã cài CueCam.'); g.classList.remove('on'); $('guideBar').classList.remove('on'); store.set('cc_guide_hide', '1'); });
 
-    if (APK_LINKS.full || APK_LINKS.lite) {
-      $('apkBox').hidden = false;
-      if (APK_LINKS.full) { $('apkFull').href = APK_LINKS.full; $('apkFull').hidden = false; }
-      if (APK_LINKS.lite) { $('apkLite').href = APK_LINKS.lite; $('apkLite').hidden = false; }
-    }
+    if (APK_URL) { $('apkBox').hidden = false; $('apkFull').href = APK_URL; }
 
     const open = () => { tab(os); g.classList.add('on'); };
     $('btnGuide').onclick = () => { $('topMenu').classList.remove('on'); open(); };
