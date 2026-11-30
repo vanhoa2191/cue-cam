@@ -302,6 +302,27 @@ input[type=range] { width: 100%; accent-color: var(--cue); }
 #about .row2 { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 #about a { color: var(--cue); }
 /* video library */
+/* Hướng dẫn cài app theo thiết bị */
+#guide { position: fixed; inset: 0; z-index: 72; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; padding: 16px max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px)); }
+#guide.on { display: flex; }
+#guide .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; width: 100%; max-width: 520px; max-height: 100%; overflow-y: auto; padding: 20px; display: grid; gap: 14px; }
+#guide h2 { margin: 0; font-family: var(--font-brand); font-size: 20px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+#guide p { margin: 0; line-height: 1.6; }
+#guide .now { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.03); }
+#guide .chip { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: rgba(120,200,140,.16); color: #8fd6a2; }
+#guide .chip.warn { background: rgba(255,181,71,.16); color: var(--cue); }
+#guide .alert { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,181,71,.4); background: rgba(255,181,71,.08); line-height: 1.6; display: grid; gap: 8px; }
+#guide .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+#guide .tabs .btn[aria-selected="true"] { background: var(--cue); color: #1b1307; border-color: transparent; font-weight: 700; }
+#guide .pane { display: none; gap: 14px; }
+#guide .pane.on { display: grid; }
+#guide h3 { margin: 0 0 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+#guide ol { margin: 0; padding-left: 22px; line-height: 1.7; display: grid; gap: 4px; }
+#guide .note { color: var(--muted); font-size: 13px; line-height: 1.6; }
+#guide .row2 { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+#guideBar { display: none; align-items: center; gap: 10px; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); background: rgba(255,181,71,.1); border-bottom: 1px solid rgba(255,181,71,.3); font-size: 13px; line-height: 1.4; }
+#guideBar.on { display: flex; }
+#guideBar span { flex: 1; }
 #library { position: fixed; inset: 0; z-index: 60; background: var(--ink); display: none; flex-direction: column; }
 #library.on { display: flex; }
 #library .lhead { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding-block: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--line); }
@@ -354,7 +375,7 @@ input[type=range] { width: 100%; accent-color: var(--cue); }
       <button class="btn small support" id="btnSupport" type="button"><span class="heart" aria-hidden="true">♥</span> Ủng hộ tác giả</button>
       <button class="btn ghost small" id="btnLibrary" type="button">🎞 Thư viện</button>
       <span class="menuwrap"><button class="btn ghost small" id="btnMenu" type="button" aria-expanded="false" aria-label="Thêm">⋯</button>
-        <span class="menu" id="topMenu"><button class="btn ghost small" id="btnExport" type="button">💾 Sao lưu kịch bản</button><button class="btn ghost small" id="btnAbout" type="button">☎ Liên hệ tác giả</button><button class="btn ghost small" id="btnSettings" type="button">⚙ Cài đặt</button></span></span>
+        <span class="menu" id="topMenu"><button class="btn ghost small" id="btnExport" type="button">💾 Sao lưu kịch bản</button><button class="btn ghost small" id="btnGuide" type="button">📲 Cài app trên máy này</button><button class="btn ghost small" id="btnAbout" type="button">☎ Liên hệ tác giả</button><button class="btn ghost small" id="btnSettings" type="button">⚙ Cài đặt</button></span></span>
     </nav>
     <input type="file" id="fileIn" accept=".txt,.md,.markdown,.pdf,.docx,.json,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
     <div class="actions">
@@ -363,6 +384,8 @@ input[type=range] { width: 100%; accent-color: var(--cue); }
       <button class="btn" id="btnAudio" type="button">🎙 Ghi âm</button>
     </div>
   </header>
+
+  <div id="guideBar" role="status"><span id="guideBarTxt"></span><button class="btn small primary" id="guideBarOpen" type="button">Xem hướng dẫn</button><button class="btn small ghost" id="guideBarX" type="button" aria-label="Ẩn">✕</button></div>
 
   <main class="desk">
     <aside class="list" aria-label="Kịch bản">
@@ -533,6 +556,57 @@ input[type=range] { width: 100%; accent-color: var(--cue); }
       <h3>Ủng hộ</h3>
       <p>CueCam miễn phí. Nếu app giúp ích cho bạn, bạn có thể ủng hộ tác giả để app luôn miễn phí.</p>
       <div class="row2" style="margin-top:8px"><button class="btn primary small" id="aboutSupport" type="button">♥ Ủng hộ tác giả</button></div>
+    </div>
+  </div>
+</div>
+<div id="guide" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="card">
+    <h2><span id="guideTitle">Cài CueCam lên máy</span><button class="btn small" id="guideClose" type="button">Đóng</button></h2>
+    <div class="now"><span id="guideNow"></span><span class="chip" id="guideChip"></span></div>
+    <div class="alert" id="guideAlert" hidden><p id="guideAlertTxt"></p><div class="row2"><button class="btn small primary" id="guideCopy" type="button">Chép đường dẫn CueCam</button><button class="btn small" id="guideInstall" type="button" hidden>Cài ngay</button></div></div>
+    <div class="tabs" role="tablist" aria-label="Chọn loại thiết bị">
+      <button class="btn small" type="button" role="tab" data-tab="ios">iPhone / iPad</button>
+      <button class="btn small" type="button" role="tab" data-tab="android">Android</button>
+      <button class="btn small" type="button" role="tab" data-tab="desktop">Máy tính</button>
+    </div>
+
+    <div class="pane" data-pane="ios">
+      <p>Trên iPhone và iPad, hãy dùng <b>Safari</b>. Chrome hay các trình duyệt khác trên iPhone cũng chạy bằng nền của Safari nên không tốt hơn.</p>
+      <div><h3>1. Thêm CueCam ra màn hình chính</h3>
+        <ol><li>Mở CueCam bằng <b>Safari</b>.</li>
+        <li>Bấm nút <b>Chia sẻ</b> (hình ô vuông có mũi tên hướng lên) ở thanh dưới. Trên iPad nút này ở góc trên.</li>
+        <li>Kéo xuống, chọn <b>Thêm vào MH chính</b>.</li>
+        <li>Bấm <b>Thêm</b> ở góc trên bên phải.</li></ol></div>
+      <div><h3>2. Bật nghe giọng nói để chữ chạy theo bạn</h3>
+        <ol><li>Vào <b>Cài đặt &gt; Cài đặt chung &gt; Bàn phím</b>, bật <b>Đọc chính tả</b>.</li>
+        <li>Vào <b>Cài đặt &gt; Siri</b>, bật Siri.</li>
+        <li>Lần đầu mở CueCam, bấm <b>Cho phép</b> khi máy hỏi quyền micro và camera.</li></ol></div>
+      <p class="note">Nếu mở từ biểu tượng ngoài màn hình chính mà chữ không chạy theo giọng, hãy mở CueCam bằng Safari và dùng trực tiếp ở đó.</p>
+    </div>
+
+    <div class="pane" data-pane="android">
+      <p>Trên Android, hãy dùng <b>Google Chrome</b>.</p>
+      <div><h3>1. Cài CueCam</h3>
+        <ol><li>Mở CueCam bằng <b>Chrome</b>.</li>
+        <li>Bấm dấu <b>⋮</b> (ba chấm) ở góc trên bên phải.</li>
+        <li>Chọn <b>Cài đặt ứng dụng</b> (hoặc <b>Thêm vào màn hình chính</b>), rồi bấm <b>Cài đặt</b>.</li></ol>
+        <div class="row2"><button class="btn small primary" id="guideInstall2" type="button" hidden>Cài CueCam ngay</button></div></div>
+      <div><h3>2. Cho phép micro và camera</h3>
+        <ol><li>Lần đầu mở, bấm <b>Cho phép</b> khi máy hỏi quyền micro và camera.</li>
+        <li>Nếu chữ không chạy theo giọng, mở app <b>Google</b>, vào <b>Cài đặt &gt; Giọng nói &gt; Ngôn ngữ</b> và thêm <b>Tiếng Việt</b>.</li></ol></div>
+      <div id="apkBox" hidden><h3>Bản cài đặt riêng (tệp APK)</h3>
+        <p class="note">Nếu không cài được từ Chrome, bạn có thể tải tệp cài đặt. Khi máy hỏi, hãy cho phép cài từ nguồn này.</p>
+        <div class="row2"><a class="btn small primary" id="apkFull" href="#" rel="noopener">Tải CueCam cho Android (.apk)</a></div></div>
+    </div>
+
+    <div class="pane" data-pane="desktop">
+      <p>Trên máy tính, hãy dùng <b>Google Chrome</b> hoặc <b>Microsoft Edge</b>.</p>
+      <div><h3>Cài CueCam</h3>
+        <ol><li>Mở CueCam bằng Chrome hoặc Edge.</li>
+        <li>Bấm biểu tượng <b>Cài đặt</b> ở bên phải thanh địa chỉ (hình màn hình có mũi tên xuống).</li>
+        <li>Nếu không thấy, bấm menu <b>⋮</b> rồi chọn <b>Cài đặt CueCam</b> (hoặc <b>Truyền, lưu và chia sẻ &gt; Cài đặt trang dưới dạng ứng dụng</b>).</li></ol>
+        <div class="row2"><button class="btn small primary" id="guideInstall3" type="button" hidden>Cài CueCam ngay</button></div></div>
+      <p class="note">Lần đầu dùng, bấm <b>Cho phép</b> khi trình duyệt hỏi quyền micro và camera. Safari và Firefox trên máy tính chưa nghe giọng nói tốt, nên hãy dùng Chrome hoặc Edge.</p>
     </div>
   </div>
 </div>
@@ -1916,6 +1990,79 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
   // Space must never also "click" a focused HUD button
   document.addEventListener('keyup', e => { if (P.open && (e.key === ' ' || e.key === 'Spacebar')) e.preventDefault(); });
   $('hud').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTimeout(() => b.blur(), 0); });
+
+
+  /* Hướng dẫn cài app theo thiết bị */
+  const APK_URL = 'https://github.com/vanhoa2191/cue-cam/releases/latest/download/CueCam.apk';
+  (() => {
+    const ua = navigator.userAgent || '';
+    const ipadOS = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+    const os = (/iPhone|iPad|iPod/.test(ua) || ipadOS) ? 'ios' : /Android/.test(ua) ? 'android' : 'desktop';
+    const inApp = /FBAN|FBAV|FB_IAB|Instagram|Zalo|Line\/|MicroMessenger|TikTok|musical_ly|Messenger/i.test(ua);
+    let br = 'khác';
+    if (os === 'ios') br = /CriOS/.test(ua) ? 'Chrome' : /FxiOS/.test(ua) ? 'Firefox' : /EdgiOS/.test(ua) ? 'Edge' : /OPiOS|OPT\//.test(ua) ? 'Opera' : (/Safari/.test(ua) && !inApp ? 'Safari' : 'khác');
+    else if (/SamsungBrowser/.test(ua)) br = 'Samsung Internet';
+    else if (/Firefox|Fennec/.test(ua)) br = 'Firefox';
+    else if (/EdgA?\//.test(ua)) br = 'Edge';
+    else if (/OPR\/|Opera/.test(ua)) br = 'Opera';
+    else if (/Chrome\//.test(ua) && !inApp) br = 'Chrome';
+    else if (/Safari\//.test(ua) && !inApp) br = 'Safari';
+    if (inApp) br = 'trình duyệt trong app';
+    const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    const osName = { ios: /iPad/.test(ua) || ipadOS ? 'iPad' : 'iPhone', android: 'Android', desktop: 'Máy tính' }[os];
+    const goodBr = os === 'ios' ? ['Safari'] : ['Chrome', 'Edge'];
+    const ok = standalone || goodBr.includes(br);
+    const best = os === 'ios' ? 'Safari' : os === 'android' ? 'Chrome' : 'Chrome hoặc Edge';
+    let deferred = null;
+    const g = $('guide');
+    const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+    const tab = t => {
+      g.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'));
+      g.querySelectorAll('[data-pane]').forEach(p => p.classList.toggle('on', p.dataset.pane === t));
+    };
+    g.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
+
+    $('guideNow').textContent = 'Bạn đang dùng: ' + osName + (standalone ? ' · đã mở như một app' : ' · ' + (br === 'khác' ? 'trình duyệt này' : br));
+    const chip = $('guideChip');
+    chip.textContent = standalone ? 'Đã cài' : ok ? 'Phù hợp' : 'Nên đổi trình duyệt';
+    chip.classList.toggle('warn', !ok);
+    if (!ok) {
+      $('guideAlert').hidden = false;
+      $('guideAlertTxt').textContent = (inApp ? 'Bạn đang mở CueCam bên trong một app khác (như Zalo hay Facebook), nên micro, camera và cài app thường bị hạn chế. ' : 'Trình duyệt này chưa phải lựa chọn tốt nhất cho CueCam. ')
+        + 'Hãy chép đường dẫn, rồi mở bằng ' + best + ' để dùng đầy đủ tính năng.';
+    }
+    const link = location.origin + location.pathname;
+    $('guideCopy').onclick = () => {
+      const done = () => toast('Đã chép đường dẫn. Hãy dán vào ' + best + '.');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, () => toast(link));
+      else toast(link);
+    };
+
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault(); deferred = e;
+      ['guideInstall2', 'guideInstall3'].forEach(id => $(id).hidden = false);
+    });
+    const doInstall = async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; ['guideInstall2', 'guideInstall3'].forEach(id => $(id).hidden = true); };
+    $('guideInstall2').onclick = doInstall; $('guideInstall3').onclick = doInstall;
+    window.addEventListener('appinstalled', () => { toast('Đã cài CueCam.'); g.classList.remove('on'); $('guideBar').classList.remove('on'); store.set('cc_guide_hide', '1'); });
+
+    if (APK_URL) { $('apkBox').hidden = false; $('apkFull').href = APK_URL; }
+
+    const open = () => { tab(os); g.classList.add('on'); };
+    $('btnGuide').onclick = () => { $('topMenu').classList.remove('on'); open(); };
+    $('guideClose').onclick = () => g.classList.remove('on');
+    g.addEventListener('click', e => { if (e.target === g) g.classList.remove('on'); });
+
+    // Thanh nhắc nhỏ ở lần đầu mở (chỉ khi chưa cài và chưa tắt)
+    if (!standalone && !store.get('cc_guide_hide')) {
+      $('guideBarTxt').textContent = !ok ? 'Bạn đang dùng ' + osName.toLowerCase().replace('iphone','iPhone').replace('ipad','iPad').replace('android','Android') + '. Nên mở CueCam bằng ' + best + ' để dùng đủ tính năng.' : 'Bạn đang dùng ' + osName.toLowerCase().replace('iphone','iPhone').replace('ipad','iPad').replace('android','Android') + '. Xem cách cài CueCam thành app trên máy này.';
+      $('guideBar').classList.add('on');
+    }
+    $('guideBarOpen').onclick = open;
+    $('guideBarX').onclick = () => { $('guideBar').classList.remove('on'); store.set('cc_guide_hide', '1'); };
+    tab(os);
+  })();
 
   /* About / donation */
   $('btnAbout').onclick = () => $('about').classList.add('on');
