@@ -98,12 +98,14 @@ section.editor { display: flex; flex-direction: column; padding: 16px 24px; gap:
   aside.settings:not(.open) > :not(.stoggle) { display: none !important; }
 }
 .titlerow #title { flex: 1; min-width: 0; }
+@media (max-width: 700px) { .titlerow #title { flex: 1 0 100%; } }
 #title { background: transparent; border: 0; font-family: var(--font-brand); font-size: 24px; font-weight: 600; padding: 4px 0; width: 100%; }
 #title:focus-visible { outline: none; border-bottom: 1px solid var(--cue); }
 #body { flex: 1; min-height: 240px; resize: none; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; line-height: 1.7; font-size: 16px; }
 .edfoot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .edfoot b { color: var(--text); font-weight: 600; }
 .hint { color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+.synhelp summary { cursor: pointer; padding: 4px 0; }
 .hint code { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; color: var(--text); }
 
 aside.settings { border-left: 1px solid var(--line); overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 18px; }
@@ -236,7 +238,7 @@ input[type=range] { width: 100%; accent-color: var(--cue); }
 .seg button { background: rgba(30,30,30,.9); border: 0; padding: 7px 12px; cursor: pointer; color: #bbb; }
 .seg button[aria-pressed=true] { background: var(--cue); color: #1b1307; font-weight: 600; }
 .seg button[aria-pressed=false] { color: #9a9a9a; }
-#prompter.cam #content p, #prompter.cam #content .mk { background: rgba(0,0,0,.55); border-radius: .25em; padding: 0 .25em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+#prompter.cam #content p, #prompter.cam #content .mk { background: rgba(0,0,0,.38); border-radius: .25em; padding: 0 .25em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 /* camera mode */
 #camVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; background: #000; }
 #camVideo.front { transform: scaleX(-1); }
@@ -364,6 +366,7 @@ input[type=range] { width: 100%; accent-color: var(--cue); }
 #takes .tk { background: #1a1a1a; border-color: #2a2a2a; color: #eee; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line); padding: 10px 16px; border-radius: 10px; z-index: 80; opacity: 0; transition: opacity .25s; pointer-events: none; max-width: calc(100% - 32px); }
 .toast.on { opacity: 1; }
+body:has(#prompter.on) .toast { bottom: auto; top: calc(72px + env(safe-area-inset-top, 0px)); width: max-content; max-width: calc(100% - 32px); pointer-events: none; }
 .confirm { display: none; gap: 8px; align-items: center; font-size: 13px; }
 .confirm.on { display: inline-flex; }
 
@@ -377,6 +380,23 @@ input[type=range] { width: 100%; accent-color: var(--cue); }
   #body { min-height: 50vh; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Phones: the script list and the editor are two screens, with Read / Record / Audio fixed at the bottom. */
+.backbtn, .nowsel { display: none; }
+@media (max-width: 700px) {
+  header.top .actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; width: auto; background: var(--ink); border-top: 1px solid var(--line); padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px)); row-gap: 6px; }
+  header.top .actions .btn { padding: 13px 6px; }
+  .nowsel { display: block; grid-column: 1 / -1; font-size: 12px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; }
+  .app { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  aside.list { max-height: none; }
+  body:not(.editing) section.editor { display: none; }
+  body.editing aside.list, body.editing aside.settings, body.editing header.top > .brand, body.editing header.top > nav { display: none; }
+  body.editing header.top { padding: 0; border: 0; }
+  body.editing .backbtn { display: inline-flex; align-self: flex-start; }
+  body.editing section.editor { padding-top: 10px; }
+  body.editing #body { flex: none; height: max(240px, calc(100dvh - 340px)); }
+  body:not(:has(#prompter.on)) .toast { bottom: calc(112px + env(safe-area-inset-bottom, 0px)); width: max-content; max-width: calc(100% - 32px); }
+}
 </style>
 
 <div class="app">
@@ -391,6 +411,7 @@ input[type=range] { width: 100%; accent-color: var(--cue); }
     </nav>
     <input type="file" id="fileIn" accept=".txt,.md,.markdown,.pdf,.docx,.json,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
     <div class="actions">
+      <div class="nowsel">Đang chọn: <span id="nowTitle"></span></div>
       <button class="btn primary" id="btnStart" type="button">▶ Đọc</button>
       <button class="btn rec" id="btnRecord" type="button">● Quay video</button>
       <button class="btn" id="btnAudio" type="button">🎙 Ghi âm</button>
@@ -407,6 +428,7 @@ input[type=range] { width: 100%; accent-color: var(--cue); }
     </aside>
 
     <section class="editor">
+      <button class="btn small ghost backbtn" id="btnBack" type="button">‹ Kịch bản</button>
       <div class="titlerow"><input id="title" aria-label="Tên kịch bản" placeholder="Tên kịch bản">
         <button class="btn small" id="btnPaste" type="button">📋 Dán</button>
         <button class="btn small" id="btnImport2" type="button">📄 Nhập file</button></div>
@@ -422,7 +444,7 @@ input[type=range] { width: 100%; accent-color: var(--cue); }
         <button class="btn small ghost danger" id="btnDel" type="button">Xoá</button>
         <span class="confirm" id="delConfirm">Xoá kịch bản này? <button class="btn small danger" id="delYes" type="button">Xoá</button><button class="btn small" id="delNo" type="button">Huỷ</button></span>
       </div>
-      <p class="hint">Dòng bắt đầu bằng <code>##</code> là mốc đoạn (nhảy bằng PageUp/PageDown hoặc remote bấm slide). Chữ trong <code>[ngoặc vuông]</code> là ghi chú cho bạn, không cần đọc. Dấu <code>/</code> đứng riêng là chỗ ngắt hơi, <code>//</code> là ngừng lâu. Bọc <code>*chữ*</code> để nhấn mạnh.</p>
+      <details class="hint synhelp"><summary>Cách đánh dấu trong kịch bản</summary>Dòng bắt đầu bằng <code>##</code> là mốc đoạn (nhảy bằng PageUp/PageDown hoặc remote bấm slide). Chữ trong <code>[ngoặc vuông]</code> là ghi chú cho bạn, không cần đọc. Dấu <code>/</code> đứng riêng là chỗ ngắt hơi, <code>//</code> là ngừng lâu. Bọc <code>*chữ*</code> để nhấn mạnh.</details>
     </section>
 
     <aside class="settings" id="settingsPane" aria-label="Cài đặt hiển thị">
@@ -504,7 +526,7 @@ input[type=range] { width: 100%; accent-color: var(--cue); }
     <section><h5>Chữ</h5>
       <div class="srow"><span>Cỡ chữ</span><span class="stp"><button class="ib" id="hFontDn" type="button" aria-label="Chữ nhỏ hơn">A−</button><b id="fontOut"></b><button class="ib" id="hFontUp" type="button" aria-label="Chữ to hơn">A+</button></span></div>
       <div class="srow"><span>Dòng đang đọc</span><span class="stp"><button class="ib" id="hFocusUp" type="button" aria-label="Đưa dòng đang đọc lên trên">▲</button><b id="lineOut"></b><button class="ib" id="hFocusDn" type="button" aria-label="Đưa dòng đang đọc xuống dưới">▼</button></span></div>
-      <div class="srow camonly"><span>Vùng chữ khi quay</span><span class="stp"><button class="ib" id="aDn" type="button" aria-label="Vùng chữ nhỏ hơn">−</button><b id="hArea">65%</b><button class="ib" id="aUp" type="button" aria-label="Vùng chữ lớn hơn">+</button></span></div>
+      <div class="srow camonly"><span>Vùng chữ khi quay</span><span class="stp"><button class="ib" id="aDn" type="button" aria-label="Vùng chữ nhỏ hơn">−</button><b id="hArea">50%</b><button class="ib" id="aUp" type="button" aria-label="Vùng chữ lớn hơn">+</button></span></div>
     </section>
     <section class="liveonly"><h5>Micro và giọng</h5>
       <div class="srow"><label for="cMic">Micro</label><span class="stp"><select id="cMic" aria-label="Chọn micro"><option value="">Mặc định</option></select><button class="ib" id="cMicScan" type="button" aria-label="Tìm lại micro">🔄</button></span></div>
@@ -618,7 +640,7 @@ input[type=range] { width: 100%; accent-color: var(--cue); }
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const APP_VERSION = '19.11 · 18'; // shown in ⚙ and Liên hệ so Hoà can check the phone has the latest build
+  const APP_VERSION = '21.12 · 20'; // shown in ⚙ and Liên hệ so Hoà can check the phone has the latest build
   const store = {
     get(k, d) { try { const v = localStorage.getItem('cuecam.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('cuecam.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -651,12 +673,13 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
   let currentId = store.get('current', scripts[0].id);
   if (!scripts.find(s => s.id === currentId)) currentId = scripts[0].id;
 
-  const DEF = { camFont: (window.innerWidth || 1000) < 700 ? 24 : 40, camArea: 65, micId: '', font: (window.innerWidth || 1000) < 700 ? 34 : 56, lh: 1.5, width: 80, line: 12, speed: 8, color: '#f5f2ea', center: false, mirrorX: false, mirrorY: false, shade: true, count: true, wpm: 130, mode: 'voice', voiceFx: 'studio', gcid: '', driveAuto: false };
+  const DEF = { camFont: (window.innerWidth || 1000) < 700 ? 24 : 40, camArea: 50, micId: '', font: (window.innerWidth || 1000) < 700 ? 34 : 56, lh: 1.5, width: 80, line: 12, speed: 8, color: '#f5f2ea', center: false, mirrorX: false, mirrorY: false, shade: true, count: true, wpm: 130, mode: 'voice', voiceFx: 'studio', gcid: '', driveAuto: false };
   const S = Object.assign({}, DEF, store.get('settings', {}));
   if (!S.v2) { S.mode = 'voice'; S.v2 = 1; } // 2026-11-19: voice-follow became the default
   var camActive = false;
   const FS = () => camActive ? S.camFont : S.font; // font size on the prompter stage
   if (!S.v3) { if (S.line === 30) S.line = 12; S.v3 = 1; }
+  if (!S.v4) { if (S.camArea === 65) S.camArea = 50; S.v4 = 1; }
   const saveSettings = () => store.set('settings', S);
   try { S.fx = Object.assign({}, window.CueBeauty ? CueBeauty.DEF : {}, (S.fx && typeof S.fx === 'object') ? S.fx : {}); } catch (e) { S.fx = {}; }
   if (S.fxLite == null) S.fxLite = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
@@ -674,6 +697,19 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   /* ---------------- Library + editor ---------------- */
+  // Phones show one screen at a time; the Android back button returns from the editor to the list.
+  history.scrollRestoration = 'manual';
+  function showEditor() {
+    if (!matchMedia('(max-width: 700px)').matches || document.body.classList.contains('editing')) return;
+    document.body.classList.add('editing'); history.pushState({ cc: 'edit' }, ''); scrollTo(0, 0);
+  }
+  function showList() {
+    if (!document.body.classList.contains('editing')) return;
+    document.body.classList.remove('editing'); if (history.state && history.state.cc === 'edit') history.back();
+  }
+  addEventListener('popstate', () => document.body.classList.remove('editing'));
+  $('btnBack').onclick = showList;
+  const showNow = () => { $('nowTitle').textContent = cur().title || 'Chưa đặt tên'; };
   function renderList() {
     const q = norm($('search').value || '');
     const ul = $('scriptList'); ul.innerHTML = '';
@@ -685,16 +721,16 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
       const tc = (typeof takeCounts !== 'undefined' && takeCounts[s.id]) || 0;
       b.innerHTML = `<span class="t"></span><span class="m">${n} từ · ${fmt(n / S.wpm * 60)}${tc ? ' · 🎞 ' + tc + ' take' : ''}${s.example ? ' · mẫu' : ''}</span>`;
       b.querySelector('.t').textContent = s.title || 'Chưa đặt tên';
-      b.onclick = () => { currentId = s.id; loadEditor(); renderList(); store.set('current', currentId); };
+      b.onclick = () => { currentId = s.id; loadEditor(); renderList(); store.set('current', currentId); showEditor(); };
       li.appendChild(b); ul.appendChild(li);
     });
   }
-  function loadEditor() { const s = cur(); $('title').value = s.title; $('body').value = s.body; updateCount(); $('delConfirm').classList.remove('on'); }
+  function loadEditor() { const s = cur(); $('title').value = s.title; $('body').value = s.body; updateCount(); showNow(); $('delConfirm').classList.remove('on'); }
   function updateCount() { const n = countWords($('body').value); $('wc').textContent = n; $('dur').textContent = fmt(n / S.wpm * 60); }
   let saveT;
   function onEdit() {
     const s = cur(); s.title = $('title').value; s.body = $('body').value; s.updated = Date.now(); delete s.example;
-    updateCount(); $('saved').textContent = 'Đang lưu…';
+    updateCount(); showNow(); $('saved').textContent = 'Đang lưu…';
     clearTimeout(saveT); saveT = setTimeout(() => { saveScripts(); renderList(); }, 400);
   }
   $('title').addEventListener('input', onEdit);
@@ -703,14 +739,14 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
   $('wpm').value = String(S.wpm);
   $('wpm').addEventListener('change', () => { S.wpm = +$('wpm').value; saveSettings(); updateCount(); renderList(); });
   const newId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  $('btnNew').onclick = () => { const s = { id: newId(), title: 'Kịch bản mới', body: '', updated: Date.now() }; scripts.push(s); currentId = s.id; saveScripts(); loadEditor(); renderList(); $('body').focus(); };
+  $('btnNew').onclick = () => { const s = { id: newId(), title: 'Kịch bản mới', body: '', updated: Date.now() }; scripts.push(s); currentId = s.id; saveScripts(); loadEditor(); renderList(); showEditor(); $('body').focus(); };
   $('btnDup').onclick = () => { const o = cur(); const s = { id: newId(), title: o.title + ' (bản sao)', body: o.body, updated: Date.now() }; scripts.push(s); currentId = s.id; saveScripts(); loadEditor(); renderList(); toast('Đã nhân bản'); };
   $('btnDel').onclick = () => $('delConfirm').classList.add('on');
   $('delNo').onclick = () => $('delConfirm').classList.remove('on');
   $('delYes').onclick = () => {
     scripts = scripts.filter(s => s.id !== currentId);
     if (!scripts.length) scripts = [{ id: newId(), title: 'Kịch bản mới', body: '', updated: Date.now() }];
-    currentId = scripts[0].id; saveScripts(); loadEditor(); renderList(); toast('Đã xoá');
+    currentId = scripts[0].id; saveScripts(); loadEditor(); renderList(); showList(); toast('Đã xoá');
   };
 
   /* Import / export */
@@ -764,7 +800,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
   }
   function addScript(title, body) {
     const s = { id: newId(), title, body, updated: Date.now() };
-    scripts.push(s); currentId = s.id; saveScripts(); loadEditor(); renderList();
+    scripts.push(s); currentId = s.id; saveScripts(); loadEditor(); renderList(); showEditor();
   }
   $('fileIn').addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -1289,7 +1325,6 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
   }
   async function removeTake(id) { try { await vdb.del(id); } catch (e) {} memTakes = memTakes.filter(t => t.id !== id); }
   async function patchTake(id, p) { try { await vdb.patch(id, p); } catch (e) { const t = memTakes.find(x => x.id === id); if (t) Object.assign(t, p); } }
-  const fmtSize = b => b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : (b / 1048576).toFixed(1) + ' MB';
   const fmtDate = ms => { const d = new Date(ms); return d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }); };
   const fileName = t => (t.name || 'CueCam take').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') + '.' + t.ext;
   const liveUrls = new Set();
@@ -1309,7 +1344,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
       <div class="acts more2"><button class="btn small star" type="button" aria-pressed="${!!t.star}">⭐ Take tốt</button><button class="btn small" data-a="srt" type="button">📝 Phụ đề .srt</button><button class="btn small danger" data-a="del" type="button">Xoá</button></div>`;
     const nm = info.querySelector('.nm'); nm.value = t.name;
     if (isAud) info.querySelector('[data-a=play]').textContent = '▶ Nghe';
-    const metaTxt = () => `${t.saved || t.driveLink ? '✓ Đã lưu ra ngoài' : '⚠ Chưa lưu ra máy'} · ${fmt(t.dur)} · ${fmtSize(t.size)} · ${t.ext.toUpperCase()}${t.wpm ? ' · ' + t.wpm + ' từ/phút' : ''}${t.fx && t.fx !== 'raw' ? ' · ' + (FXN[t.fx] || t.fx) : ''} · ${fmtDate(t.created)}`;
+    const metaTxt = () => `${t.saved || t.driveLink ? '✓ Đã lưu ra ngoài' : '⚠ Chưa lưu ra máy'} · ${fmt(t.dur)}${t.wpm ? ' · ' + t.wpm + ' từ/phút' : ''}${t.fx && t.fx !== 'raw' ? ' · ' + (FXN[t.fx] || t.fx) : ''} · ${fmtDate(t.created)}`;
     const meta = info.querySelector('.meta'); meta.textContent = metaTxt(); meta.classList.toggle('unsaved', !(t.saved || t.driveLink));
     const refreshMeta = () => { meta.textContent = metaTxt(); meta.classList.toggle('unsaved', !(t.saved || t.driveLink)); };
     const mb = info.querySelector('[data-a=more]'), m2 = info.querySelector('.more2');
@@ -1430,7 +1465,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
       return false;
     }
   }
-  function openDriveSettings() { $('settingsPane').classList.add('open'); try { $('driveH').scrollIntoView({ behavior: 'smooth' }); } catch (e) {} }
+  function openDriveSettings() { showList(); $('settingsPane').classList.add('open'); try { $('driveH').scrollIntoView({ behavior: 'smooth' }); } catch (e) {} }
   $('sGcid').value = S.gcid || '';
   $('sGcid').addEventListener('change', () => { S.gcid = $('sGcid').value.trim(); saveSettings(); drive.client = null; drive.token = ''; driveState(S.gcid ? 'Có mã, bấm Kết nối' : 'Chưa kết nối'); });
   $('tDriveAuto').checked = !!S.driveAuto;
@@ -1442,10 +1477,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
     freeUrls();
     const body = $('libBody'); body.innerHTML = '<p class="meta">Đang tải…</p>';
     let takes = await allTakes();
-    const total = takes.reduce((a, t) => a + (t.size || 0), 0);
-    let quota = '';
-    try { const est = await navigator.storage.estimate(); if (est && est.quota) quota = ' · trình duyệt cho dùng tối đa khoảng ' + fmtSize(est.quota); } catch (e) {}
-    $('libUsage').textContent = takes.length + ' take · ' + fmtSize(total) + quota;
+    $('libUsage').textContent = takes.length + ' take';
     if ($('libBest').checked) takes = takes.filter(t => t.star);
     body.innerHTML = '';
     if (!takes.length) { body.innerHTML = '<p class="meta" style="padding:16px 0">' + ($('libBest').checked ? 'Chưa có take nào được đánh dấu ⭐.' : 'Chưa có video hay bản ghi âm nào. Bấm "● Quay video" hoặc "🎙 Ghi âm" để thu bản đầu tiên. Mỗi kịch bản là một dự án, các take quay theo kịch bản đó sẽ nằm chung một nhóm.') + '</p>'; return; }
@@ -1455,11 +1487,11 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
       const sc = scripts.find(x => x.id === sid);
       const g = document.createElement('section'); g.className = 'proj';
       const best = list.filter(t => t.star).length;
-      g.innerHTML = `<div class="ph"><h3></h3><span class="meta">${list.length} take${best ? ' · ' + best + ' take tốt' : ''} · ${fmtSize(list.reduce((a, t) => a + t.size, 0))}</span>
+      g.innerHTML = `<div class="ph"><h3></h3><span class="meta">${list.length} take${best ? ' · ' + best + ' take tốt' : ''}</span>
         ${sc ? '<button class="btn small" data-a="open" type="button">Mở kịch bản</button><button class="btn small rec" data-a="more" type="button">● Quay thêm take</button>' : '<span class="meta">(kịch bản đã xoá)</span>'}</div>`;
       g.querySelector('h3').textContent = sc ? sc.title : (list[0].scriptTitle || 'Không tên');
       if (sc) {
-        g.querySelector('[data-a=open]').onclick = () => { closeLibrary(); currentId = sid; loadEditor(); renderList(); };
+        g.querySelector('[data-a=open]').onclick = () => { closeLibrary(); currentId = sid; loadEditor(); renderList(); showEditor(); };
         g.querySelector('[data-a=more]').onclick = () => { closeLibrary(); currentId = sid; loadEditor(); renderList(); openPrompter(); camOn('video'); };
       }
       list.forEach(t => g.appendChild(takeRow(t, () => { if ($('libBest').checked) renderLibrary(); })));
@@ -1954,7 +1986,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
     const isAud = t.kind === 'audio';
     const m = document.createElement(isAud ? 'audio' : 'video'); m.src = urlFor(t); m.controls = true; m.playsInline = true; m.preload = 'metadata'; box.appendChild(m);
     $('rvTitle').textContent = t.name;
-    $('rvMeta').textContent = [fmt(t.dur), fmtSize(t.size), t.ext.toUpperCase(), t.wpm ? t.wpm + ' từ/phút' : '', t.fx && t.fx !== 'raw' ? 'Giọng ' + FXN[t.fx] : ''].filter(Boolean).join(' · ');
+    $('rvMeta').textContent = [fmt(t.dur), t.wpm ? t.wpm + ' từ/phút' : '', t.fx && t.fx !== 'raw' ? 'Giọng ' + FXN[t.fx] : ''].filter(Boolean).join(' · ');
     $('rvSave').textContent = '💾 Lưu vào máy'; $('rvSave').classList.remove('done');
     $('rvDrive').textContent = t.driveLink ? '✓ Trên Drive' : '☁ Lên Drive'; $('rvDrive').classList.toggle('done', !!t.driveLink);
     $('rvSrt').style.display = t.srt ? '' : 'none';
@@ -2237,7 +2269,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
   document.addEventListener('click', e => { if (!e.target.closest('.menuwrap')) { $('topMenu').classList.remove('on'); $('btnMenu').setAttribute('aria-expanded', 'false'); } });
   const openSettings = on => { $('settingsPane').classList.toggle('open', on); $('stoggle').setAttribute('aria-expanded', String(on)); };
   $('stoggle').onclick = () => openSettings(!$('settingsPane').classList.contains('open'));
-  $('btnSettings').onclick = () => { $('topMenu').classList.remove('on'); openSettings(true); $('settingsPane').scrollIntoView({ behavior: 'smooth' }); };
+  $('btnSettings').onclick = () => { $('topMenu').classList.remove('on'); showList(); openSettings(true); $('settingsPane').scrollIntoView({ behavior: 'smooth' }); };
   $('tAutoCam').checked = !!S.autoCam;
   $('tAutoCam').addEventListener('change', () => { S.autoCam = $('tAutoCam').checked; saveSettings(); toast(S.autoCam ? 'Lần sau mở app sẽ vào thẳng màn quay với kịch bản gần nhất' : 'Đã tắt vào thẳng màn quay'); });
 
