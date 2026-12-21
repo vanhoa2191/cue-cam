@@ -98,12 +98,14 @@ section.editor { display: flex; flex-direction: column; padding: 16px 24px; gap:
   aside.settings:not(.open) > :not(.stoggle) { display: none !important; }
 }
 .titlerow #title { flex: 1; min-width: 0; }
+@media (max-width: 700px) { .titlerow #title { flex: 1 0 100%; } }
 #title { background: transparent; border: 0; font-family: var(--font-brand); font-size: 24px; font-weight: 600; padding: 4px 0; width: 100%; }
 #title:focus-visible { outline: none; border-bottom: 1px solid var(--cue); }
 #body { flex: 1; min-height: 240px; resize: none; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; line-height: 1.7; font-size: 16px; }
 .edfoot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .edfoot b { color: var(--text); font-weight: 600; }
 .hint { color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+.synhelp summary { cursor: pointer; padding: 4px 0; }
 .hint code { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; color: var(--text); }
 
 aside.settings { border-left: 1px solid var(--line); overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 18px; }
@@ -364,6 +366,7 @@ input[type=range] { width: 100%; accent-color: var(--cue); }
 #takes .tk { background: #1a1a1a; border-color: #2a2a2a; color: #eee; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line); padding: 10px 16px; border-radius: 10px; z-index: 80; opacity: 0; transition: opacity .25s; pointer-events: none; max-width: calc(100% - 32px); }
 .toast.on { opacity: 1; }
+body:has(#prompter.on) .toast { bottom: auto; top: calc(72px + env(safe-area-inset-top, 0px)); width: max-content; max-width: calc(100% - 32px); pointer-events: none; }
 .confirm { display: none; gap: 8px; align-items: center; font-size: 13px; }
 .confirm.on { display: inline-flex; }
 
@@ -422,7 +425,7 @@ input[type=range] { width: 100%; accent-color: var(--cue); }
         <button class="btn small ghost danger" id="btnDel" type="button">Xoá</button>
         <span class="confirm" id="delConfirm">Xoá kịch bản này? <button class="btn small danger" id="delYes" type="button">Xoá</button><button class="btn small" id="delNo" type="button">Huỷ</button></span>
       </div>
-      <p class="hint">Dòng bắt đầu bằng <code>##</code> là mốc đoạn (nhảy bằng PageUp/PageDown hoặc remote bấm slide). Chữ trong <code>[ngoặc vuông]</code> là ghi chú cho bạn, không cần đọc. Dấu <code>/</code> đứng riêng là chỗ ngắt hơi, <code>//</code> là ngừng lâu. Bọc <code>*chữ*</code> để nhấn mạnh.</p>
+      <details class="hint synhelp"><summary>Cách đánh dấu trong kịch bản</summary>Dòng bắt đầu bằng <code>##</code> là mốc đoạn (nhảy bằng PageUp/PageDown hoặc remote bấm slide). Chữ trong <code>[ngoặc vuông]</code> là ghi chú cho bạn, không cần đọc. Dấu <code>/</code> đứng riêng là chỗ ngắt hơi, <code>//</code> là ngừng lâu. Bọc <code>*chữ*</code> để nhấn mạnh.</details>
     </section>
 
     <aside class="settings" id="settingsPane" aria-label="Cài đặt hiển thị">
@@ -618,7 +621,7 @@ input[type=range] { width: 100%; accent-color: var(--cue); }
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const APP_VERSION = '19.11 · 18'; // shown in ⚙ and Liên hệ so Hoà can check the phone has the latest build
+  const APP_VERSION = '21.12 · 19'; // shown in ⚙ and Liên hệ so Hoà can check the phone has the latest build
   const store = {
     get(k, d) { try { const v = localStorage.getItem('cuecam.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('cuecam.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -1289,7 +1292,6 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
   }
   async function removeTake(id) { try { await vdb.del(id); } catch (e) {} memTakes = memTakes.filter(t => t.id !== id); }
   async function patchTake(id, p) { try { await vdb.patch(id, p); } catch (e) { const t = memTakes.find(x => x.id === id); if (t) Object.assign(t, p); } }
-  const fmtSize = b => b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : (b / 1048576).toFixed(1) + ' MB';
   const fmtDate = ms => { const d = new Date(ms); return d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }); };
   const fileName = t => (t.name || 'CueCam take').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') + '.' + t.ext;
   const liveUrls = new Set();
@@ -1309,7 +1311,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
       <div class="acts more2"><button class="btn small star" type="button" aria-pressed="${!!t.star}">⭐ Take tốt</button><button class="btn small" data-a="srt" type="button">📝 Phụ đề .srt</button><button class="btn small danger" data-a="del" type="button">Xoá</button></div>`;
     const nm = info.querySelector('.nm'); nm.value = t.name;
     if (isAud) info.querySelector('[data-a=play]').textContent = '▶ Nghe';
-    const metaTxt = () => `${t.saved || t.driveLink ? '✓ Đã lưu ra ngoài' : '⚠ Chưa lưu ra máy'} · ${fmt(t.dur)} · ${fmtSize(t.size)} · ${t.ext.toUpperCase()}${t.wpm ? ' · ' + t.wpm + ' từ/phút' : ''}${t.fx && t.fx !== 'raw' ? ' · ' + (FXN[t.fx] || t.fx) : ''} · ${fmtDate(t.created)}`;
+    const metaTxt = () => `${t.saved || t.driveLink ? '✓ Đã lưu ra ngoài' : '⚠ Chưa lưu ra máy'} · ${fmt(t.dur)}${t.wpm ? ' · ' + t.wpm + ' từ/phút' : ''}${t.fx && t.fx !== 'raw' ? ' · ' + (FXN[t.fx] || t.fx) : ''} · ${fmtDate(t.created)}`;
     const meta = info.querySelector('.meta'); meta.textContent = metaTxt(); meta.classList.toggle('unsaved', !(t.saved || t.driveLink));
     const refreshMeta = () => { meta.textContent = metaTxt(); meta.classList.toggle('unsaved', !(t.saved || t.driveLink)); };
     const mb = info.querySelector('[data-a=more]'), m2 = info.querySelector('.more2');
@@ -1442,10 +1444,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
     freeUrls();
     const body = $('libBody'); body.innerHTML = '<p class="meta">Đang tải…</p>';
     let takes = await allTakes();
-    const total = takes.reduce((a, t) => a + (t.size || 0), 0);
-    let quota = '';
-    try { const est = await navigator.storage.estimate(); if (est && est.quota) quota = ' · trình duyệt cho dùng tối đa khoảng ' + fmtSize(est.quota); } catch (e) {}
-    $('libUsage').textContent = takes.length + ' take · ' + fmtSize(total) + quota;
+    $('libUsage').textContent = takes.length + ' take';
     if ($('libBest').checked) takes = takes.filter(t => t.star);
     body.innerHTML = '';
     if (!takes.length) { body.innerHTML = '<p class="meta" style="padding:16px 0">' + ($('libBest').checked ? 'Chưa có take nào được đánh dấu ⭐.' : 'Chưa có video hay bản ghi âm nào. Bấm "● Quay video" hoặc "🎙 Ghi âm" để thu bản đầu tiên. Mỗi kịch bản là một dự án, các take quay theo kịch bản đó sẽ nằm chung một nhóm.') + '</p>'; return; }
@@ -1455,7 +1454,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
       const sc = scripts.find(x => x.id === sid);
       const g = document.createElement('section'); g.className = 'proj';
       const best = list.filter(t => t.star).length;
-      g.innerHTML = `<div class="ph"><h3></h3><span class="meta">${list.length} take${best ? ' · ' + best + ' take tốt' : ''} · ${fmtSize(list.reduce((a, t) => a + t.size, 0))}</span>
+      g.innerHTML = `<div class="ph"><h3></h3><span class="meta">${list.length} take${best ? ' · ' + best + ' take tốt' : ''}</span>
         ${sc ? '<button class="btn small" data-a="open" type="button">Mở kịch bản</button><button class="btn small rec" data-a="more" type="button">● Quay thêm take</button>' : '<span class="meta">(kịch bản đã xoá)</span>'}</div>`;
       g.querySelector('h3').textContent = sc ? sc.title : (list[0].scriptTitle || 'Không tên');
       if (sc) {
@@ -1954,7 +1953,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
     const isAud = t.kind === 'audio';
     const m = document.createElement(isAud ? 'audio' : 'video'); m.src = urlFor(t); m.controls = true; m.playsInline = true; m.preload = 'metadata'; box.appendChild(m);
     $('rvTitle').textContent = t.name;
-    $('rvMeta').textContent = [fmt(t.dur), fmtSize(t.size), t.ext.toUpperCase(), t.wpm ? t.wpm + ' từ/phút' : '', t.fx && t.fx !== 'raw' ? 'Giọng ' + FXN[t.fx] : ''].filter(Boolean).join(' · ');
+    $('rvMeta').textContent = [fmt(t.dur), t.wpm ? t.wpm + ' từ/phút' : '', t.fx && t.fx !== 'raw' ? 'Giọng ' + FXN[t.fx] : ''].filter(Boolean).join(' · ');
     $('rvSave').textContent = '💾 Lưu vào máy'; $('rvSave').classList.remove('done');
     $('rvDrive').textContent = t.driveLink ? '✓ Trên Drive' : '☁ Lên Drive'; $('rvDrive').classList.toggle('done', !!t.driveLink);
     $('rvSrt').style.display = t.srt ? '' : 'none';
