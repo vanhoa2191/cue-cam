@@ -232,6 +232,10 @@ input[type=range] { width: 100%; accent-color: var(--cue); }
 .rvacts .btn.rec { background: var(--live); border-color: var(--live); color: #fff; }
 .rvacts .btn.done { color: var(--ok); border-color: var(--ok); }
 .rvmore { display: flex; justify-content: space-between; }
+.rvtools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rvtools .btn { justify-content: center; background: #1c1c1c; border-color: #333; color: #eee; min-height: 44px; }
+#secSel { position: absolute; z-index: 4; left: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); max-width: calc(100% - 84px); background: rgba(20,20,20,.9); color: #eee; border: 1px solid #444; border-radius: 999px; padding: 10px 12px; }
+#prompter:not(.cam) #secSel, #prompter.recording #secSel, #secSel.none { display: none !important; }
 .rvmore .btn { color: #bbb; }
 @keyframes blink { 50% { opacity: .2; } }
 .seg { display: inline-flex; border: 1px solid #333; border-radius: 8px; overflow: hidden; }
@@ -407,7 +411,7 @@ body:has(#prompter.on) .toast { bottom: auto; top: calc(72px + env(safe-area-ins
       <button class="btn small support" id="btnSupport" type="button"><span class="heart" aria-hidden="true">♥</span> Ủng hộ tác giả</button>
       <button class="btn ghost small" id="btnLibrary" type="button">🎞 Thư viện</button>
       <span class="menuwrap"><button class="btn ghost small" id="btnMenu" type="button" aria-expanded="false" aria-label="Thêm">⋯</button>
-        <span class="menu" id="topMenu"><button class="btn ghost small" id="btnExport" type="button">💾 Sao lưu kịch bản</button><button class="btn ghost small" id="btnAbout" type="button">☎ Liên hệ tác giả</button><button class="btn ghost small" id="btnSettings" type="button">⚙ Cài đặt</button></span></span>
+        <span class="menu" id="topMenu"><button class="btn ghost small" id="btnExport" type="button">💾 Sao lưu kịch bản</button><button class="btn ghost small" id="btnSync2" type="button">🔄 Đồng bộ kịch bản</button><button class="btn ghost small" id="btnAbout" type="button">☎ Liên hệ tác giả</button><button class="btn ghost small" id="btnSettings" type="button">⚙ Cài đặt</button></span></span>
     </nav>
     <input type="file" id="fileIn" accept=".txt,.md,.markdown,.pdf,.docx,.json,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
     <div class="actions">
@@ -476,6 +480,7 @@ body:has(#prompter.on) .toast { bottom: auto; top: calc(72px + env(safe-area-ins
       <div class="field"><div class="row"><label for="sGcid">Mã kết nối Google riêng (không bắt buộc)</label></div><input id="sGcid" class="txt" placeholder="Để trống: dùng mã có sẵn của CueCam" autocomplete="off" spellcheck="false"></div>
       <label class="toggle">Tự tải lên Drive sau khi quay <input type="checkbox" id="tDriveAuto"></label>
       <div class="drow"><button class="btn small" id="btnDrive" type="button">☁ Kết nối Google Drive</button><span class="meta" id="driveState">Chưa kết nối</span></div>
+      <div class="drow"><button class="btn small" id="btnSync" type="button">🔄 Đồng bộ kịch bản</button><span class="meta" id="syncState"></span></div>
       <p class="meta">Video và file ghi âm được tải vào thư mục <b>CueCam</b> trên Drive của bạn, chia theo từng kịch bản. App chỉ thấy các file do chính nó tạo.</p>
       <h3 class="deskonly">Phím tắt khi đọc</h3>
       <div class="kbd deskonly">
@@ -507,11 +512,13 @@ body:has(#prompter.on) .toast { bottom: auto; top: calc(72px + env(safe-area-ins
   </div>
   <div id="countdown"></div>
   <div id="takes" aria-label="Các take đã quay"><h4><span>Các take đã quay</span><button class="btn small" id="takesClose" type="button">Đóng</button></h4><p class="meta" id="takesNote">Các take của kịch bản này, đã lưu trong trình duyệt. Xem tất cả ở Thư viện.</p><div id="takeList"></div></div>
+  <select id="secSel" class="camonly" aria-label="Chọn đoạn để quay"></select>
   <div id="review" role="dialog" aria-label="Xem lại take vừa quay"><div class="card">
     <h4 id="rvTitle">Take vừa quay</h4><p class="meta" id="rvMeta"></p>
     <div id="rvMedia"></div>
     <div class="rvacts"><button class="btn primary" id="rvSave" type="button">💾 Lưu vào máy</button><button class="btn rec" id="rvAgain" type="button">↺ Quay lại</button><button class="btn" id="rvDrive" type="button">☁ Lên Drive</button></div>
-    <div class="rvmore"><button class="btn small ghost" id="rvSrt" type="button">📝 Phụ đề .srt</button><button class="btn small ghost" id="rvClose" type="button">Xong</button></div>
+    <div class="rvtools"><button class="btn" id="rvTrim" type="button">✂ Cắt đầu đuôi</button><button class="btn" id="rvCaps" type="button">💬 Phụ đề</button><button class="btn" id="rvNext" type="button">▸ Đoạn tiếp theo</button><button class="btn" id="rvJoin" type="button">🧩 Ghép các đoạn</button></div>
+    <div class="rvmore"><span></span><button class="btn small ghost" id="rvClose" type="button">Xong</button></div>
   </div></div>
   <div id="sheet" aria-label="Bảng chỉnh">
     <div class="shead"><b>Chỉnh <small class="appver" style="color:#777;font-weight:400"></small></b><button class="btn small" id="sheetClose" type="button">Xong</button></div>
@@ -636,11 +643,14 @@ body:has(#prompter.on) .toast { bottom: auto; top: calc(72px + env(safe-area-ins
 <div class="toast" id="toast"></div>
 
 <script src="lib/beauty.js?v=17"></script>
+<script src="lib/studio.js?v=1"></script>
+<script src="lib/studio-ui.js?v=1"></script>
+<script src="lib/sync.js?v=1"></script>
 <script>
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const APP_VERSION = '21.12 · 20'; // shown in ⚙ and Liên hệ so Hoà can check the phone has the latest build
+  const APP_VERSION = '22.12 · 21'; // shown in ⚙ and Liên hệ so Hoà can check the phone has the latest build
   const store = {
     get(k, d) { try { const v = localStorage.getItem('cuecam.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('cuecam.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -731,7 +741,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
   function onEdit() {
     const s = cur(); s.title = $('title').value; s.body = $('body').value; s.updated = Date.now(); delete s.example;
     updateCount(); showNow(); $('saved').textContent = 'Đang lưu…';
-    clearTimeout(saveT); saveT = setTimeout(() => { saveScripts(); renderList(); }, 400);
+    clearTimeout(saveT); saveT = setTimeout(() => { saveScripts(); renderList(); syncSoon(); }, 400);
   }
   $('title').addEventListener('input', onEdit);
   $('body').addEventListener('input', onEdit);
@@ -744,7 +754,8 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
   $('btnDel').onclick = () => $('delConfirm').classList.add('on');
   $('delNo').onclick = () => $('delConfirm').classList.remove('on');
   $('delYes').onclick = () => {
-    scripts = scripts.filter(s => s.id !== currentId);
+    const deleted = store.get('deleted', {}); deleted[currentId] = Date.now(); store.set('deleted', deleted);
+    scripts = scripts.filter(s => s.id !== currentId); syncSoon();
     if (!scripts.length) scripts = [{ id: newId(), title: 'Kịch bản mới', body: '', updated: Date.now() }];
     currentId = scripts[0].id; saveScripts(); loadEditor(); renderList(); showList(); toast('Đã xoá');
   };
@@ -922,7 +933,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
   function wordAtPos(pos) { let lo = 0; for (let k = 0; k < P.tops.length; k++) { if (P.tops[k] <= pos + 2) lo = k; else break; } return lo; }
 
   function openPrompter() {
-    const s = cur(); buildContent(s.body);
+    const s = cur(); buildContent(s.body); fillSections();
     $('prompter').classList.add('on'); P.open = true; P.pos = 0; P.target = 0; P.idx = 0; P.elapsed = 0; P.playing = false;
     applyLook(); P.pos = P.target = (P.tops && P.tops[0]) || 0; place(); setMode(S.mode, true); setPlay(false); showHud();
     requestWake(); P.last = performance.now(); requestAnimationFrame(tick);
@@ -972,7 +983,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
     place();
     $('time').textContent = fmt(P.elapsed);
     if ((P.playing || voiceActive()) && !cam.stream && !$('sheet').classList.contains('on')) { if (now - P.hudT > 3000) $('hud').classList.add('hide'); }
-    followTick(now); markTick();
+    followTick(now);
     requestAnimationFrame(tick);
   }
   function showHud() { P.hudT = performance.now(); $('hud').classList.remove('hide'); }
@@ -1341,7 +1352,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
     const info = document.createElement('div'); info.className = 'info';
     info.innerHTML = `<input class="nm" aria-label="Tên take"><div class="meta"></div>
       <div class="acts"><button class="btn small primary" data-a="save" type="button">💾 Lưu</button><button class="btn small drv" data-a="drive" type="button">☁ Drive</button><button class="btn small" data-a="play" type="button">▶ Xem</button><button class="btn small" data-a="more" type="button" aria-expanded="false">⋯</button></div>
-      <div class="acts more2"><button class="btn small star" type="button" aria-pressed="${!!t.star}">⭐ Take tốt</button><button class="btn small" data-a="srt" type="button">📝 Phụ đề .srt</button><button class="btn small danger" data-a="del" type="button">Xoá</button></div>`;
+      <div class="acts more2"><button class="btn small star" type="button" aria-pressed="${!!t.star}">⭐ Take tốt</button><button class="btn small" data-a="trim" type="button">✂ Cắt</button><button class="btn small" data-a="caps" type="button">💬 Phụ đề</button><button class="btn small danger" data-a="del" type="button">Xoá</button></div>`;
     const nm = info.querySelector('.nm'); nm.value = t.name;
     if (isAud) info.querySelector('[data-a=play]').textContent = '▶ Nghe';
     const metaTxt = () => `${t.saved || t.driveLink ? '✓ Đã lưu ra ngoài' : '⚠ Chưa lưu ra máy'} · ${fmt(t.dur)}${t.wpm ? ' · ' + t.wpm + ' từ/phút' : ''}${t.fx && t.fx !== 'raw' ? ' · ' + (FXN[t.fx] || t.fx) : ''} · ${fmtDate(t.created)}`;
@@ -1349,7 +1360,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
     const refreshMeta = () => { meta.textContent = metaTxt(); meta.classList.toggle('unsaved', !(t.saved || t.driveLink)); };
     const mb = info.querySelector('[data-a=more]'), m2 = info.querySelector('.more2');
     mb.onclick = () => { const on = !m2.classList.contains('on'); m2.classList.toggle('on', on); mb.setAttribute('aria-expanded', String(on)); };
-    const srtB = info.querySelector('[data-a=srt]'); if (!t.srt) srtB.remove(); else srtB.onclick = () => saveSrt(t);
+    ['trim', 'caps'].forEach(a => { const b = info.querySelector(`[data-a=${a}]`); if (isAud || (a === 'caps' && t.burned)) b.remove(); else b.onclick = () => studio(t, a); });
     nm.addEventListener('change', () => { t.name = nm.value.trim() || t.name; nm.value = t.name; patchTake(t.id, { name: t.name }); });
     const star = info.querySelector('.star');
     star.onclick = () => { t.star = !t.star; star.setAttribute('aria-pressed', String(t.star)); d.classList.toggle('best', t.star); patchTake(t.id, { star: t.star }); onChange && onChange(); };
@@ -1465,12 +1476,59 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
       return false;
     }
   }
+  let syncing = false, syncT;
+  async function syncScripts(quiet) {
+    if (syncing) return;
+    if (!driveReady()) { if (quiet) return; if (!(await driveConnect())) return; }
+    syncing = true; if (!quiet) $('syncState').textContent = 'Đang đồng bộ…';
+    try {
+      const root = await driveFolder('CueCam');
+      const found = await gapi('files?fields=files(id)&q=' + encodeURIComponent("name='cuecam-kich-ban.json' and '" + root + "' in parents and trashed=false"));
+      const id = found.files && found.files[0] && found.files[0].id;
+      const auth = { Authorization: 'Bearer ' + drive.token };
+      let remote = {};
+      if (id) { const r = await fetch('https://www.googleapis.com/drive/v3/files/' + id + '?alt=media', { headers: auth }); if (!r.ok) throw new Error('drive ' + r.status); remote = await r.json(); }
+      // typing that happens while the file downloads is included, because merging is synchronous from here
+      const m = CueSync.merge(scripts, remote, store.get('deleted', {}), store.get('lastSync', 0), newId);
+      const example = scripts.filter(x => x.example);
+      const before = JSON.stringify(cur() ? [cur().title, cur().body] : []);
+      scripts = m.scripts.concat(example.filter(x => !m.scripts.some(y => y.id === x.id))); // the untouched sample stays on this device only
+      if (!scripts.length) scripts = [{ id: newId(), title: 'Kịch bản mới', body: '', updated: Date.now() }];
+      if (!cur()) currentId = scripts[0].id;
+      store.set('deleted', m.deleted); saveScripts(); renderList();
+      if (JSON.stringify([cur().title, cur().body]) !== before) loadEditor();
+      const stamp = Date.now();
+      const body = JSON.stringify({ scripts: m.scripts, deleted: m.deleted });
+      let fid = id;
+      if (!fid) fid = (await gapi('files?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'cuecam-kich-ban.json', parents: [root], mimeType: 'application/json' }) })).id;
+      const up = await fetch('https://www.googleapis.com/upload/drive/v3/files/' + fid + '?uploadType=media', { method: 'PATCH', headers: { ...auth, 'Content-Type': 'application/json' }, body });
+      if (!up.ok) throw new Error('drive ' + up.status);
+      store.set('lastSync', stamp);
+      $('syncState').textContent = 'Đã đồng bộ ' + m.scripts.length + ' kịch bản';
+      if (!quiet) toast('Đã đồng bộ ' + m.scripts.length + ' kịch bản với Google Drive');
+    } catch (e) {
+      const msg = String(e && e.message);
+      if (/401/.test(msg)) drive.token = '';
+      $('syncState').textContent = 'Chưa đồng bộ được';
+      if (!quiet) toast('Chưa đồng bộ được. Kiểm tra mạng rồi bấm lại nhé.');
+    }
+    syncing = false;
+  }
+  // after edits, push quietly while the Google session is still open
+  const syncSoon = () => { clearTimeout(syncT); if (driveReady()) syncT = setTimeout(() => syncScripts(true), 4000); };
+  $('btnSync').onclick = () => syncScripts(false);
+  $('btnSync2').onclick = () => { $('topMenu').classList.remove('on'); syncScripts(false); };
   function openDriveSettings() { showList(); $('settingsPane').classList.add('open'); try { $('driveH').scrollIntoView({ behavior: 'smooth' }); } catch (e) {} }
   $('sGcid').value = S.gcid || '';
   $('sGcid').addEventListener('change', () => { S.gcid = $('sGcid').value.trim(); saveSettings(); drive.client = null; drive.token = ''; driveState(S.gcid ? 'Có mã, bấm Kết nối' : 'Chưa kết nối'); });
   $('tDriveAuto').checked = !!S.driveAuto;
   $('tDriveAuto').addEventListener('change', () => { S.driveAuto = $('tDriveAuto').checked; saveSettings(); });
-  $('btnDrive').onclick = () => driveConnect().then(ok => ok && toast('Đã kết nối Google Drive'));
+  $('btnDrive').onclick = () => driveConnect().then(ok => { if (ok) { toast('Đã kết nối Google Drive'); syncScripts(true); } });
+
+  function joinButton(sid) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = '🧩 Ghép các đoạn';
+    b.onclick = () => joinSections(sid); return b;
+  }
 
   /* ---------------- Library ---------------- */
   async function renderLibrary() {
@@ -1494,6 +1552,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
         g.querySelector('[data-a=open]').onclick = () => { closeLibrary(); currentId = sid; loadEditor(); renderList(); showEditor(); };
         g.querySelector('[data-a=more]').onclick = () => { closeLibrary(); currentId = sid; loadEditor(); renderList(); openPrompter(); camOn('video'); };
       }
+      if (sc && list.some(t => t.section >= 0)) g.appendChild(joinButton(sid));
       list.forEach(t => g.appendChild(takeRow(t, () => { if ($('libBest').checked) renderLibrary(); })));
       body.appendChild(g);
     });
@@ -1904,7 +1963,10 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
       if (window.CueBeauty) CueBeauty.unlock(); cam.recSrc = null;
       const fxUsed = fxRun ? fxRun.mode : 'raw'; fxClose(fxRun); fxRun = null;
       const kind = cam.kind; const wpm = spd.manual ? spdAvg() : spdStop(false);
-      const srt = buildSrt(cam.marks || []);
+      // the words of what was on screen, for captions; end marks the last word of a paragraph or section
+      const words = Array.from(P.spans || []).map((w, i, all) => ({ t: w.textContent, end: !all[i + 1] || all[i + 1].parentNode !== w.parentNode }));
+      const from = cam.startIdx || 0, section = cam.section;
+      const secInfo = section >= 0 ? sections(cur().body)[section] : null;
       let type = r.mimeType || mime || (kind === 'audio' ? 'audio/webm' : 'video/webm');
       let blob = new Blob(cam.chunks, { type });
       const dur = recElapsed() || (performance.now() - cam.t0) / 1000;
@@ -1916,9 +1978,9 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
           if (mp3) { blob = mp3; type = 'audio/mpeg'; ext = 'mp3'; }
           else toast('Không đổi được sang MP3, giữ file ' + ext.toUpperCase());
         }
-        const existing = (await allTakes()).filter(t => t.scriptId === sc.id && ((t.kind || 'video') === kind)).length;
+        const existing = (await allTakes()).filter(t => t.scriptId === sc.id && ((t.kind || 'video') === kind) && (t.section ?? -1) === section).length;
         const n = existing + 1;
-        const rec = { id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), scriptId: sc.id, scriptTitle: sc.title, n, name: sc.title + (kind === 'audio' ? ' · Ghi âm ' : ' · Take ') + n, kind, created: Date.now(), dur, size: blob.size, type, ext, wpm, fx: fxUsed, srt, saved: false, star: false, blob };
+        const rec = { id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), scriptId: sc.id, scriptTitle: sc.title, n, name: sc.title + (secInfo ? ' · Đoạn ' + (section + 1) : '') + (kind === 'audio' ? ' · Ghi âm ' : ' · Take ') + n, kind, created: Date.now(), dur, size: blob.size, type, ext, wpm, fx: fxUsed, words: words.slice(from), section, sectionTitle: secInfo ? secInfo.title : '', saved: false, star: false, blob };
         const ok = await storeTake(rec);
         cam.takes.push(rec);
         if (S.driveAuto) { if (driveReady()) driveUpload(rec).then(() => renderTakes()); else toast('Bấm ☁ Lên Drive trong Các take để tải (cần đăng nhập Google)'); }
@@ -1930,7 +1992,8 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
     if (!spd.manual) spdStart(false);
     sheet(false); fxPanel(false); stopRehearse(true);
     if ($('prompter').classList.contains('notext')) $('hText').click(); // the script comes back when recording starts
-    r.start(1000); cam.t0 = performance.now(); cam.pausedMs = 0; cam.pauseAt = 0; cam.marks = []; cam.lastMark = -1;
+    cam.startIdx = P.pos > (P.tops[0] || 0) + 5 ? wordAtPos(P.pos) : 0;
+    r.start(1000); cam.t0 = performance.now(); cam.pausedMs = 0; cam.pauseAt = 0;
     $('cRec').classList.add('on'); $('cRec').setAttribute('aria-label', 'Dừng quay'); $('recBadge').classList.add('on');
     $('prompter').classList.add('recording'); $('prompter').classList.remove('paused');
     clearInterval(cam.timer); cam.timer = setInterval(() => { $('recBadge').textContent = fmt(recElapsed()); }, 250);
@@ -1951,31 +2014,6 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
       setStatus('');
     }
   }
-  // subtitles: remember when each word reached the reading line during the take
-  function markTick() {
-    if (!cam.rec || cam.pauseAt || !P.tops || !P.tops.length) return;
-    const i = S.mode === 'voice' ? P.idx : wordAtPos(P.pos);
-    if (i > cam.lastMark) { cam.lastMark = i; cam.marks.push([recElapsed(), i]); }
-  }
-  function buildSrt(marks) {
-    if (!marks.length || !P.spans || !P.spans.length) return '';
-    const at = []; // time each word was reached
-    marks.forEach(([t, i], k) => { const from = k ? marks[k - 1][1] + 1 : 0; for (let w = from; w <= i; w++) at[w] = t; });
-    const tc = x => { const ms = Math.round(x * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, sec = Math.floor(ms / 1000) % 60; return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0') + ',' + String(ms % 1000).padStart(3, '0'); };
-    const cues = []; let curW = [];
-    const last = Math.min(at.length, P.spans.length);
-    for (let w = 0; w < last; w++) {
-      if (at[w] == null) continue;
-      const txt = P.spans[w].textContent; curW.push(w);
-      if (curW.length >= 8 || /[.!?…,;:]$/.test(txt) && curW.length >= 4 || /[.!?…]$/.test(txt)) { cues.push(curW); curW = []; }
-    }
-    if (curW.length) cues.push(curW);
-    return cues.map((c, k) => {
-      const st = at[c[0]], nx = k + 1 < cues.length ? at[cues[k + 1][0]] : st + 3;
-      const en = Math.min(st + 6, Math.max(nx, st + 0.3));
-      return (k + 1) + '\n' + tc(st) + ' --> ' + tc(en) + '\n' + c.map(w => P.spans[w].textContent).join(' ') + '\n';
-    }).join('\n');
-  }
   async function storageCheck() {
     try { const e = await navigator.storage.estimate(); if (e.quota && e.usage / e.quota > 0.8) toast('Bộ nhớ trình duyệt sắp đầy (' + Math.round(e.usage / e.quota * 100) + '%). Lưu các take ra máy hoặc Drive rồi xoá bớt trong Thư viện.'); } catch (e) {}
   }
@@ -1989,7 +2027,10 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
     $('rvMeta').textContent = [fmt(t.dur), t.wpm ? t.wpm + ' từ/phút' : '', t.fx && t.fx !== 'raw' ? 'Giọng ' + FXN[t.fx] : ''].filter(Boolean).join(' · ');
     $('rvSave').textContent = '💾 Lưu vào máy'; $('rvSave').classList.remove('done');
     $('rvDrive').textContent = t.driveLink ? '✓ Trên Drive' : '☁ Lên Drive'; $('rvDrive').classList.toggle('done', !!t.driveLink);
-    $('rvSrt').style.display = t.srt ? '' : 'none';
+    const secs = sections((scripts.find(x => x.id === t.scriptId) || { body: '' }).body);
+    $('rvTrim').hidden = isAud; $('rvCaps').hidden = isAud || !!t.burned;
+    $('rvNext').hidden = !(t.section >= 0 && t.section < secs.length - 1);
+    $('rvJoin').hidden = !(t.section >= 0); 
     $('review').classList.add('on'); showHud();
   }
   function hideReview() { const m = $('rvMedia').querySelector('video,audio'); if (m) m.pause(); $('rvMedia').innerHTML = ''; $('review').classList.remove('on'); rvTake = null; }
@@ -2002,11 +2043,93 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
     const b = $('rvDrive'); if (b.dataset.busy) return; b.dataset.busy = '1';
     driveUpload(t, p => { b.textContent = '☁ ' + p + '%'; }).then(ok => { delete b.dataset.busy; b.textContent = ok ? '✓ Trên Drive' : '☁ Lên Drive'; b.classList.toggle('done', ok); });
   };
-  $('rvSrt').onclick = () => { if (rvTake && rvTake.srt) saveSrt(rvTake); };
-  function saveSrt(t) {
-    const blob = new Blob([t.srt], { type: 'application/x-subrip' }), name = fileName(t).replace(/\.[^.]+$/, '') + '.srt';
+  $('rvTrim').onclick = () => rvTake && studio(rvTake, 'trim');
+  $('rvCaps').onclick = () => rvTake && studio(rvTake, 'caps');
+  $('rvNext').onclick = () => { const n = rvTake.section + 1; hideReview(); pickSection(n); setStatus('Sẵn sàng quay đoạn ' + (n + 1) + '. Bấm nút đỏ.'); };
+  $('rvJoin').onclick = () => rvTake && joinSections(rvTake.scriptId);
+
+  /* ---------------- cut, captions, sections ---------------- */
+  function saveBlob(blob, base, ext) {
+    const name = fileName({ name: base, ext });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
+  async function addTake(rec) {
+    rec.id = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); rec.created = Date.now();
+    if (!(await storeTake(rec))) toast('Bộ nhớ trình duyệt đầy, video chỉ giữ tạm. Hãy Lưu vào máy ngay.');
+    cam.takes.push(rec); return rec;
+  }
+  CueStudioUI.init({
+    toast, addTake, patch: patchTake, saveFile: saveBlob,
+    words: t => t.words && t.words.length ? t.words : scriptWords((scripts.find(x => x.id === t.scriptId) || {}).body),
+    onNew: t => {
+      renderTakes(); refreshTakeCounts();
+      if ($('library').classList.contains('on')) { renderLibrary(); toast('Đã tạo "' + t.name + '"'); }
+      else if (P.open) showReview(t);
+    }
+  });
+  function studio(t, mode) {
+    hideReview(); document.querySelectorAll('#takes video, #libBody video, #libBody audio').forEach(v => v.pause());
+    CueStudioUI.open(t, mode);
+  }
+  // script words for takes recorded before words were stored with them
+  function scriptWords(body) {
+    return String(body || '').split(/\n+/).filter(l => !/^\s*##/.test(l)).flatMap(l => {
+      const w = l.replace(/\[[^\]]*\]/g, ' ').replace(/\*/g, '').split(/\s+/).filter(x => /[\p{L}\p{N}]/u.test(x));
+      return w.map((t, i) => ({ t, end: i === w.length - 1 }));
+    });
+  }
+  function sections(body) {
+    const out = [];
+    String(body || '').split('\n').forEach(line => {
+      if (/^\s*##/.test(line)) out.push({ title: line.replace(/^\s*#+\s*/, '').trim(), text: line + '\n' });
+      else { if (!out.length) { if (!line.trim()) return; out.push({ title: 'Mở đầu', text: '' }); } out[out.length - 1].text += line + '\n'; }
+    });
+    return out.filter(x => scriptWords(x.text).length);
+  }
+  function fillSections() {
+    const list = sections(cur().body), sel = $('secSel'); sel.innerHTML = '';
+    cam.section = -1;
+    [{ v: -1, label: 'Quay cả bài' }, ...list.map((x, i) => ({ v: i, label: 'Đoạn ' + (i + 1) + '/' + list.length + ': ' + x.title }))].forEach(o => {
+      const e = document.createElement('option'); e.value = o.v; e.textContent = o.label; sel.appendChild(e);
+    });
+    sel.classList.toggle('none', list.length < 2);
+  }
+  function pickSection(i) {
+    const list = sections(cur().body);
+    cam.section = list[i] ? i : -1; $('secSel').value = String(cam.section);
+    buildContent(cam.section >= 0 ? list[i].text : cur().body);
+    measure(); P.idx = 0; P.elapsed = 0; P.pos = P.target = P.tops[0] || 0; resetHighlights(); if (S.mode === 'voice') setIdx(0, true); place();
+  }
+  $('secSel').onchange = () => pickSection(+$('secSel').value);
+  // one take per section (the starred one, else the newest), trimmed to the speech and put in order
+  let joining = false;
+  async function joinSections(scriptId) {
+    if (joining) return;
+    const sc = scripts.find(x => x.id === scriptId); if (!sc) return;
+    const all = (await allTakes()).filter(t => t.scriptId === scriptId && (t.kind || 'video') === 'video' && t.section >= 0);
+    const picks = [], missing = [];
+    sections(sc.body).forEach((x, i) => {
+      const list = all.filter(t => t.section === i).sort((a, b) => (b.star - a.star) || (!!a.burned - !!b.burned) || (b.created - a.created));
+      list.length ? picks.push(list[0]) : missing.push(i + 1);
+    });
+    if (missing.length) { toast('Còn thiếu đoạn ' + missing.join(', ') + '. Quay đủ rồi ghép nhé.'); return; }
+    joining = true; const btn = $('rvJoin'); btn.disabled = true; toast('Đang ghép ' + picks.length + ' đoạn, bạn chờ một chút nhé…');
+    try {
+      const clips = [];
+      for (const t of picks) {
+        let start = 0, end;
+        try { const sp = await CueStudio.analyze(t.blob); if (sp.segs.length) { start = Math.max(0, sp.segs[0][0] - 0.25); end = sp.segs[sp.segs.length - 1][1] + 0.35; } } catch (e) {}
+        clips.push({ blob: t.blob, start, end });
+      }
+      const out = await CueStudio.render(clips, { onProgress: p => { btn.textContent = 'Đang ghép ' + p + '%'; } });
+      const rec = await addTake({ ...picks[0], ...out, name: sc.title + ' · Bản ghép', size: out.blob.size, section: -1, sectionTitle: '', words: picks.flatMap(t => t.words || []), cues: undefined, wordCount: undefined, burned: picks.some(t => t.burned), saved: false, star: false, driveId: undefined, driveLink: undefined });
+      renderTakes(); refreshTakeCounts();
+      if ($('library').classList.contains('on')) renderLibrary(); else if (P.open) showReview(rec);
+      toast('Đã ghép xong "' + rec.name + '"');
+    } catch (e) { console.error(e); toast('Chưa ghép được trên máy này. Các đoạn vẫn còn nguyên.'); }
+    joining = false; btn.disabled = false; btn.textContent = '🧩 Ghép các đoạn';
+  }
+
   /* rehearse with the camera on, without recording */
   function stopRehearse(silent) {
     if (!cam.rehearse) return; cam.rehearse = false; $('hRehearse').setAttribute('aria-pressed', 'false');
@@ -2059,6 +2182,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
     $('cTakes').textContent = 'Các take (' + list.length + ')';
     if (!$('takes').classList.contains('on')) return;
     const box = $('takeList'); box.querySelectorAll('video').forEach(v => v.pause()); box.innerHTML = '';
+    if (list.some(t => t.section >= 0)) box.appendChild(joinButton(sc.id));
     list.forEach(t => box.appendChild(takeRow(t, renderTakes)));
     if (!list.length) box.innerHTML = '<p class="meta">Chưa có take nào cho kịch bản này. Bấm nút đỏ để quay.</p>';
   }
