@@ -336,6 +336,11 @@ input[type=range] { width: 100%; accent-color: var(--cue); }
 #about .qr img { display: block; width: 100%; height: auto; }
 #about .row2 { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 #about a { color: var(--cue); }
+/* legal footer */
+footer.legal { flex: none; border-top: 1px solid var(--line); padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); text-align: center; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+footer.legal p { margin: 0; }
+footer.legal a { color: inherit; text-decoration: underline; }
+body.editing footer.legal { display: none; }
 /* video library */
 #library { position: fixed; inset: 0; z-index: 60; background: var(--ink); display: none; flex-direction: column; }
 #library.on { display: flex; }
@@ -492,6 +497,13 @@ body:has(#prompter.on) .toast { bottom: auto; top: calc(72px + env(safe-area-ins
       </div>
     </aside>
   </main>
+
+  <footer class="legal">
+    <p>© 2026 CueCam · Phiên bản 1.0 · Liên hệ: <a href="tel:0334339341">0334 339 341</a></p>
+    <p>Nguyễn Văn Hòa · ĐT/Zalo: 0334339341</p>
+    <p><a href="https://giautritue.io.vn/chinh-sach-bao-mat" target="_blank" rel="noopener">Chính sách bảo mật</a> · <a href="https://giautritue.io.vn/dieu-khoan" target="_blank" rel="noopener">Điều khoản</a></p>
+    <p>CueCam không có máy chủ riêng nhận video hay giọng nói của bạn; video được quay và xử lý trên thiết bị. Khi chạy chữ theo giọng nói, trình duyệt có thể gửi âm thanh tới dịch vụ nhận dạng của Google hoặc Apple. Video và bản ghi âm chỉ được tải lên Google Drive của bạn khi bạn bấm tải lên hoặc bật tự tải.</p>
+  </footer>
 </div>
 
 <div id="prompter" role="dialog" aria-label="Màn hình đọc">
@@ -603,8 +615,8 @@ body:has(#prompter.on) .toast { bottom: auto; top: calc(72px + env(safe-area-ins
     </div>
     <p class="note">Nếu nút mở app không chạy, hãy bấm “Tải mã QR về máy”, rồi mở app ngân hàng và chọn quét mã từ ảnh trong máy. Hoặc dùng điện thoại khác quét thẳng mã trên màn hình.</p>
     <div class="acct">
-      <span>Chủ tài khoản: <b>NGUYEN VAN HOA</b> · MB Bank</span>
-      <span>Số tài khoản: <b>131913131</b> <button class="btn small" type="button" data-copy="131913131">Chép STK</button></span>
+      <span>Chủ tài khoản: <b>NGUYEN VAN HOA</b> · MBBank (MB)</span>
+      <span>Số tài khoản: <b>1491413131</b> <button class="btn small" type="button" data-copy="1491413131">Chép STK</button></span>
     </div>
   </div>
 </div>
@@ -640,7 +652,7 @@ body:has(#prompter.on) .toast { bottom: auto; top: calc(72px + env(safe-area-ins
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const APP_VERSION = '21.12 · 20'; // shown in ⚙ and Liên hệ so Hoà can check the phone has the latest build
+  const APP_VERSION = '31.12 · 23'; // shown in ⚙ and Liên hệ so Hoà can check the phone has the latest build
   const store = {
     get(k, d) { try { const v = localStorage.getItem('cuecam.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('cuecam.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -2182,7 +2194,7 @@ Cảm ơn các bạn đã xem, hẹn gặp lại ở video sau!`,
   $('btnAbout').onclick = () => $('about').classList.add('on');
 
   /* Ủng hộ tác giả: VietQR động theo gói */
-  const SUP = { bin: '970422', acc: '131913131', name: 'NGUYEN VAN HOA', note: 'Ung ho CueCam', amt: 199000 };
+  const SUP = { bin: '970422', acc: '1491413131', name: 'NGUYEN VAN HOA', note: 'Ung ho CueCam', amt: 199000 };
   const crc16 = str => { let c = 0xFFFF; for (let i = 0; i < str.length; i++) { c ^= str.charCodeAt(i) << 8; for (let k = 0; k < 8; k++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; } return c.toString(16).toUpperCase().padStart(4, '0'); };
   const tlv = (id, v) => id + String(v.length).padStart(2, '0') + v;
   const vietQRPayload = amt => {
